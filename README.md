@@ -1,22 +1,292 @@
-# 12534783_handwritten-digit-recognition
-Research and project planning for handwritten digit recognition using TensorFlow/Keras, comparing traditional machine learning with a convolutional neural network (CNN) on the MNIST dataset.
-Handwritten Digit Recognition: Traditional Machine Learning vs. Deep Learning
+# Handwritten Digit Recognition: Traditional Machine Learning vs. Deep Learning
 
-Matriculation Number: 12534783 Course: Applied Deep Learning Project Type: Beat the Classics
+**Repository:** `12534783_handwritten-digit-recognition`  
+**Matriculation Number:** 12534783  
+**Course:** Applied Deep Learning  
+**Project Type:** Beat the Classics
 
-1. //Project Idea
+## 1. Project Overview
 
-I want to build a system that recognises handwritten digits from 0 to 9, and I want to compare two ways of doing it. The first is Logistic Regression, a traditional machine learning method. The second is a Convolutional Neural Network (CNN), which is a deep learning method.
+This project compares traditional machine-learning methods with a Convolutional Neural Network (CNN) for image classification.
 
-I picked this topic because it's a good way to learn how image classification actually works. It also lets me put a simple model next to a neural network and see how each one does on exactly the same data.
+The main research question is:
 
-I'll use Python with TensorFlow/Keras for the CNN and a standard machine learning library for Logistic Regression.
+> How do traditional machine-learning approaches and a CNN compare when recognising images across different datasets, both on clean images and under controlled image distortions?
 
-2. Project Type: Beat the Classics
+The project investigates three approaches:
 
-In "Beat the Classics" you take a traditional method and compare it with a deep learning approach.
+1. Logistic Regression — a traditional classifier using raw pixel values.
+2. HOG + SVM — a traditional approach using engineered image features and a Support Vector Machine.
+3. Convolutional Neural Network (CNN) — a deep-learning approach that learns visual features directly from images.
 
-In my project, Logistic Regression is the classic baseline and the CNN is the deep learning model. Both get the same dataset, so the comparison is fair.
+The goal is to compare their classification performance, computational cost, and robustness to image distortions.
+
+## 2. Project Type: Beat the Classics
+
+The project compares traditional machine-learning algorithms against a deep-learning model.
+
+Each approach is trained independently on each dataset. This results in nine primary model/dataset combinations.
+
+The comparison focuses on:
+- Classification accuracy and other evaluation metrics.
+- Training and inference time.
+- Differences in performance across datasets.
+- Common classification errors.
+- Robustness when images are distorted.
+
+The project does not assume that the CNN will always perform best. The experimental results will determine which approach performs better under each condition.
+
+## 3. Datasets
+
+Three grayscale image datasets are used. Each contains 60,000 training images and 10,000 test images, with image dimensions of 28 × 28 pixels and ten classes.
+
+### 3.1 MNIST
+
+MNIST contains handwritten digits from 0 to 9.
+
+- Training images: 60,000
+- Test images: 10,000
+- Image dimensions: 28 × 28 pixels
+- Number of classes: 10
+
+Source: https://yann.lecun.com/exdb/mnist/
+
+### 3.2 KMNIST
+
+Kuzushiji-MNIST contains ten classes of handwritten Japanese Kuzushiji characters. It provides a different and more challenging recognition task than ordinary handwritten digits.
+
+- Training images: 60,000
+- Test images: 10,000
+- Image dimensions: 28 × 28 pixels
+- Number of classes: 10
+
+Source: https://github.com/rois-codh/kmnist
+
+### 3.3 Fashion-MNIST
+
+Fashion-MNIST contains ten clothing categories, including T-shirts, trousers, dresses, coats, shoes and bags. It is designed as a drop-in replacement for MNIST.
+
+- Training images: 60,000
+- Test images: 10,000
+- Image dimensions: 28 × 28 pixels
+- Number of classes: 10
+
+Source: https://github.com/zalandoresearch/fashion-mnist
+
+### Why these datasets?
+
+All three datasets share the same image dimensions and number of classes, making a comparison practical. However, their class labels have different meanings.
+
+Each algorithm is therefore trained separately for each dataset. A model trained on MNIST is not reused as a classifier for KMNIST or Fashion-MNIST.
+
+## 4. Methodology
+
+### 4.1 Logistic Regression
+
+Logistic Regression is used as the first traditional machine-learning baseline.
+
+Each 28 × 28 image is flattened into a vector of 784 pixel values. Pixel values are normalised before training.
+
+Implementation:
+- Library: scikit-learn
+- Classifier: `sklearn.linear_model.LogisticRegression`
+- Solver: L-BFGS
+- Hyperparameter tuning: regularisation strength (`C`)
+
+### 4.2 HOG + SVM
+
+HOG + SVM is the second traditional machine-learning approach.
+
+It consists of two stages:
+
+1. Histogram of Oriented Gradients (HOG) extracts image features such as local edge directions and shapes.
+2. Support Vector Machine (SVM) classifies the extracted feature vectors.
+
+Implementation:
+- HOG library: scikit-image
+- HOG function: `skimage.feature.hog`
+- Classifier: scikit-learn `SVC`
+- Initial kernel: RBF
+- Hyperparameter tuning: SVM regularisation parameter (`C`), with other settings documented in the experiments.
+
+### 4.3 Convolutional Neural Network
+
+A custom CNN is implemented using TensorFlow/Keras.
+
+The baseline architecture consists of:
+
+1. Input layer: 28 × 28 × 1.
+2. Convolutional layer with 32 filters and ReLU activation.
+3. Max-pooling layer.
+4. Convolutional layer with 64 filters and ReLU activation.
+5. Max-pooling layer.
+6. Flatten layer.
+7. Dense layer with 128 units and ReLU activation.
+8. Dropout layer.
+9. Output layer with 10 units and softmax activation.
+
+Initial training configuration:
+- Optimiser: Adam.
+- Learning rate: 0.001.
+- Loss: sparse categorical cross-entropy.
+- Batch size: 128.
+- Training duration: up to 20 epochs.
+
+An additional CNN architectural experiment is included to investigate the effect of Batch Normalization on performance.
+
+## 5. Experimental Protocol
+
+The same data-splitting protocol is used for each dataset:
+
+| Split | Number of images |
+|---|---:|
+| Training | 48,000 |
+| Validation | 12,000 |
+| Official test | 10,000 |
+
+The original 60,000 training images are split into training and validation sets using stratification and `random_state=42`.
+
+The official test set remains separate and is used for final evaluation.
+
+Validation data is used for model selection and hyperparameter tuning. Test performance is not used to select model settings.
+
+Each approach is trained independently on all three datasets.
+
+### 5.1 Image Conditions
+
+Models are evaluated under the following conditions:
+
+- **Clean:** Original, unmodified test images.
+- **Distorted:** Controlled image distortions applied to test images.
+
+The distortion experiments use documented settings and a fixed random seed where applicable. The same distortion-generation procedure is applied across the three datasets.
+
+Distorted test images are used for robustness evaluation, not as additional training data.
+
+## 6. Evaluation Metrics
+
+The experiments evaluate more than accuracy alone.
+
+The following measurements are recorded:
+
+- Accuracy.
+- Per-class precision.
+- Per-class recall.
+- Per-class F1-score.
+- Confusion matrix.
+- Model training time.
+- Inference time, where measured.
+
+The results will be compared across all nine model/dataset combinations and across clean and distorted image conditions.
+
+The analysis will investigate:
+
+- Which algorithm performs best on each dataset?
+- Does the ranking of the algorithms change across datasets?
+- Which dataset is most challenging?
+- Which classes are most frequently confused?
+- Does HOG + SVM outperform Logistic Regression?
+- Which algorithm is most robust to distortions?
+- What performance benefit does the CNN provide relative to its computational cost?
+
+## 7. Current Experiment Status
+
+The implementation has progressed beyond the original MNIST-only proposal.
+
+| Dataset | Logistic Regression | HOG + SVM | CNN |
+|---|---|---|---|
+| MNIST | Completed | Completed | Completed |
+| KMNIST | Completed | Completed | Completed |
+| Fashion-MNIST | Completed | Completed | Completed |
+
+Clean-image experiments and controlled-distortion experiments have been conducted across the three datasets.
+
+The detailed experiment configurations, code, tuning results, classification reports and confusion matrices will be documented in the project documentation.
+
+A consolidated comparison of all nine models and their distortion performance will be added after the individual experiment reports have been reviewed.
+
+## 8. Software and Libraries
+
+The project is implemented in Python.
+
+Main libraries and tools:
+
+- Python 3.12.10
+- TensorFlow / Keras — CNN implementation and training.
+- NumPy — numerical operations and image processing.
+- scikit-learn — Logistic Regression, SVM, data splitting and evaluation metrics.
+- scikit-image — HOG feature extraction.
+- Matplotlib — visualisation.
+- Joblib — saving and loading traditional machine-learning models.
+- Python standard library — file handling, timing and dataset loading.
+
+A `requirements.txt` file will document the dependencies required to reproduce the experiments.
+
+## 9. Repository Organisation
+
+The repository contains separate experiment folders for the datasets and algorithms.
+
+The organisation is intended to keep dataset-specific scripts, trained-model references and experiment documentation distinguishable.
+
+Large datasets and model-weight files are not intended to be committed directly to Git. Instructions for obtaining the datasets and running the experiments will be documented separately.
+
+## 10. Assignment 2: Hacking
+
+Assignment 2 focuses on building a working end-to-end implementation, establishing baselines, conducting incremental experiments and documenting optimisation.
+
+The project follows these practices:
+
+- Separate training and evaluation procedures.
+- Validation-based hyperparameter tuning.
+- Independent training for each dataset.
+- Clean and distorted test evaluation.
+- Recording model configurations and experiment results.
+- Documentation of the implementation and dependencies.
+- Tests for important preprocessing and postprocessing functions.
+
+### Error Metric and Target
+
+**Primary performance metric:** Classification accuracy.
+
+**Target accuracy:** To be finalised and documented for the project.
+
+**Achieved accuracy:** To be reported in the consolidated results table, using the final clean test evaluations.
+
+### Actual Time Spent
+
+Actual time spent will be documented using the project work breakdown structure and updated before submission.
+
+## 11. Future Work: Assignment 3
+
+The next stage will focus on a small demonstration application.
+
+A possible Gradio interface will allow users to:
+
+- Select a dataset.
+- Select a trained classification algorithm.
+- Upload or draw an image.
+- Display the predicted class.
+- Display confidence scores where supported.
+
+The application will load the model corresponding to the selected dataset and algorithm.
+
+The final report and presentation will summarise the methodology, experimental results, comparisons, limitations and lessons learned.
+
+## 12. References
+
+- MNIST: https://yann.lecun.com/exdb/mnist/
+- KMNIST: https://github.com/rois-codh/kmnist
+- Fashion-MNIST: https://github.com/zalandoresearch/fashion-mnist
+- TensorFlow CNN tutorial: https://www.tensorflow.org/tutorials/images/cnn
+- scikit-learn documentation: https://scikit-learn.org/stable/
+- scikit-image HOG documentation: https://scikit-image.org/docs/stable/auto_examples/features_detection/plot_hog.html
+
+---
+
+**Project:** Handwritten Digit Recognition: Traditional Machine Learning vs. Deep Learning  
+**Course:** Applied Deep Learning  
+**Project Type:** Beat the Classics  
+**Matriculation Number:** 12534783
 
 I'll look at accuracy, training time and the kinds of mistakes each model makes. What I want to find out is whether the CNN is really better at reading handwritten digits, and if it is, whether that comes with a higher computational cost.
 
