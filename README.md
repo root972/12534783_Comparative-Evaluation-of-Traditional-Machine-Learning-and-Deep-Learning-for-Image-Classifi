@@ -224,11 +224,21 @@ A `requirements.txt` file will document the dependencies required to reproduce t
 
 ## 9. Repository Organisation
 
-The repository contains separate experiment folders for the datasets and algorithms.
+MNIST experiments are grouped under `dataset_mnist/`. The KMNIST and Fashion-MNIST folders remain separate, and the distortion helpers shared by all datasets stay in `shared/`.
 
-The organisation is intended to keep dataset-specific scripts, trained-model references and experiment documentation distinguishable.
+```text
+dataset_mnist/
+├── cnn/
+├── hog_svm/
+├── logistic_regression/
+└── mnist_distortion/
 
-Large datasets and model-weight files are not intended to be committed directly to Git. Instructions for obtaining the datasets and running the experiments will be documented separately.
+datasets/
+└── kmnist/
+
+dataset fashion_mnist/
+shared/
+```
 
 ## 10. Assignment 2: Hacking
 
