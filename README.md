@@ -1,4 +1,6 @@
-Handwritten Digit Recognition: Traditional Machine Learning vs. Deep Learning
+**Comparative Evaluation of Traditional Machine Learning and Deep Learning for Image Classification**
+*A comparative study using MNIST, KMNIST, and Fashion-MNIST.*
+
 Repository: 12534783_handwritten-digit-recognition
 Course: Applied Deep Learning
 Project type: Beat the Classics
