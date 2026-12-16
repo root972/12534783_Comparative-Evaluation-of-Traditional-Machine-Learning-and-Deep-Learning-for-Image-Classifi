@@ -236,7 +236,7 @@ dataset_mnist/
 datasets/
 └── kmnist/
 
-fashion_mnist/
+dataset fashion_mnist/
 shared/
 ```
 
