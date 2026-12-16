@@ -11,14 +11,15 @@ from tensorflow import keras
 from tensorflow.keras.datasets import mnist
 
 # Shared distortion module: deep learning project/shared
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "shared"))
 from distortions import add_gaussian_noise, rotate_images, NOISE_SIGMA, ROTATION_DEGREES, SEED
 
 OUT_DIR = Path(__file__).resolve().parent
-LR_MODEL = ROOT / "logistic_regression" / "logistic_tuned_model.pkl"
-SVM_MODEL = ROOT / "hog_svm" / "hog_svm_tuned_model.pkl"
-CNN_MODEL = ROOT / "cnn" / "cnn_model.keras"
+MNIST_DIR = ROOT / "dataset_mnist"
+LR_MODEL = MNIST_DIR / "logistic_regression" / "logistic_tuned_model.pkl"
+SVM_MODEL = MNIST_DIR / "hog_svm" / "hog_svm_tuned_model.pkl"
+CNN_MODEL = MNIST_DIR / "cnn" / "cnn_model.keras"
 
 CLASS_NAMES = [str(i) for i in range(10)]
 
