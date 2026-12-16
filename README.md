@@ -218,29 +218,133 @@ Main libraries and tools:
 - scikit-image — HOG feature extraction.
 - Matplotlib — visualisation.
 - Joblib — saving and loading traditional machine-learning models.
+- SciPy — image rotation for distortion experiments.
 - Python standard library — file handling, timing and dataset loading.
 
-A `requirements.txt` file will document the dependencies required to reproduce the experiments.
+The project dependencies are listed in `requirements.txt`. Install them from the repository root before running the experiments.
 
-## 9. Repository Organisation
+## 9. How to Run the Experiments
 
-MNIST experiments are grouped under `dataset_mnist/`. The KMNIST and Fashion-MNIST folders remain separate, and the distortion helpers shared by all datasets stay in `shared/`.
+Run commands from the repository root using Python 3.12.10. Install dependencies once:
 
-```text
-dataset_mnist/
-├── cnn/
-├── hog_svm/
-├── logistic_regression/
-└── mnist_distortion/
-
-datasets/
-└── kmnist/
-
-dataset fashion_mnist/
-shared/
+```powershell
+python -m pip install -r requirements.txt
 ```
 
-## 10. Assignment 2: Hacking
+MNIST is loaded through TensorFlow/Keras and may be downloaded the first time it is used. KMNIST scripts read the `.npz` files in `datasets/kmnist/`; Fashion-MNIST scripts read the gzip files in `dataset fashion_mnist/data/`.
+
+### MNIST
+
+```powershell
+python dataset_mnist/logistic_regression/explore_mnist.py
+python dataset_mnist/logistic_regression/prepare_mnist.py
+
+python dataset_mnist/logistic_regression/train_logistic.py
+python dataset_mnist/logistic_regression/tune_logistic.py
+# This clean evaluator loads the C=1 baseline, not the selected C=0.1 model.
+python dataset_mnist/logistic_regression/evaluate_logistic.py
+
+python dataset_mnist/hog_svm/train_hog_svm.py
+python dataset_mnist/hog_svm/tune_hog_svm.py
+python dataset_mnist/hog_svm/evaluate_hog_svm.py
+
+python dataset_mnist/cnn/train_cnn.py
+python dataset_mnist/cnn/evaluate_cnn.py
+
+# Optional CNN V2 experiment
+python dataset_mnist/cnn/train_cnn_v2.py
+python dataset_mnist/cnn/evaluate_cnn_v2.py
+python dataset_mnist/cnn/compare_cnn_validation.py
+
+python dataset_mnist/mnist_distortion/evaluate_distortions_mnist.py
+```
+
+The MNIST Logistic Regression evaluator loads `logistic_model.pkl` (C=1); the selected C=0.1 model is `logistic_tuned_model.pkl`. Do not use that clean evaluator's output as the selected model's test result. The distortion evaluator loads the tuned C=0.1 Logistic Regression model, the tuned RBF SVM model (C=10, gamma=scale), and CNN V1. The clean HOG evaluator loads the baseline C=10, gamma=scale SVM, which has the selected configuration; the clean CNN evaluator loads CNN V1.
+
+### KMNIST
+
+```powershell
+python datasets/kmnist/explore_kmnist.py
+python datasets/kmnist/prepare_kmnist.py
+
+python datasets/kmnist/logistic_regression/train_logistic_kmnist.py
+python datasets/kmnist/logistic_regression/tune_logistic_kmnist.py
+python datasets/kmnist/logistic_regression/evaluate_logistic_kmnist.py
+
+python datasets/kmnist/hog_svm/train_hog_svm_kmnist.py
+python datasets/kmnist/hog_svm/tune_hog_svm_kmnist.py
+python datasets/kmnist/hog_svm/evaluate_hog_svm_kmnist.py
+
+python datasets/kmnist/cnn/train_cnn_kmnist.py
+python datasets/kmnist/cnn/evaluate_cnn_kmnist.py
+
+python datasets/kmnist/distortion/evaluate_distortions_kmnist.py
+```
+
+The clean and distortion evaluators load the tuned C=0.1 Logistic Regression model, the tuned RBF SVM model (C=10, gamma=scale), and the KMNIST CNN model.
+
+### Fashion-MNIST
+
+Quote paths containing spaces in PowerShell:
+
+```powershell
+python "dataset fashion_mnist/explore_fashion_mnist.py"
+
+python "dataset fashion_mnist/logistic_regression/train_logistic_fashion.py"
+python "dataset fashion_mnist/logistic_regression/tune_logistic_fashion.py"
+python "dataset fashion_mnist/logistic_regression/evaluate_logistic_fashion.py"
+
+python "dataset fashion_mnist/hog_svm/extract_hog_features.py"
+python "dataset fashion_mnist/hog_svm/train_svm_fashion.py"
+python "dataset fashion_mnist/hog_svm/tune_svm_fashion.py"
+python "dataset fashion_mnist/hog_svm/evaluate_svm_fashion.py"
+
+python "dataset fashion_mnist/cnn/train_cnn_fashion.py"
+python "dataset fashion_mnist/cnn/evaluate_cnn_fashion.py"
+
+python "dataset fashion_mnist/distortion/evaluate_distortions_fashion.py"
+```
+
+There is no dedicated Fashion-MNIST preparation script; the scripts read the local gzip data directly. HOG feature extraction creates `hog_features.npz` and should be run before training or tuning the SVM if that cache needs rebuilding. The Logistic Regression evaluator loads the tuned C=0.1 model, and the HOG evaluator loads the tuned RBF SVM (C=100, gamma=scale). The CNN evaluator defaults to `cnn_fashion_baseline.keras`; the distortion evaluator also loads that baseline. Neither evaluator loads `cnn_fashion_no_dropout.keras`, so confirm the baseline is the intended final CNN before comparing it as the selected model.
+
+Training and tuning scripts save artifacts beside the scripts; rerunning them may overwrite those artifacts. Evaluation scripts load the model files specified in their code.
+
+## 10. Repository Organisation
+
+The MNIST, KMNIST, and Fashion-MNIST experiments are grouped separately. Distortion helpers shared by all datasets stay in `shared/`.
+
+```text
+.
+├── dataset_mnist/
+│   ├── cnn/
+│   ├── hog_svm/
+│   ├── logistic_regression/
+│   └── mnist_distortion/
+├── datasets/
+│   └── kmnist/
+│       ├── cnn/
+│       ├── distortion/
+│       ├── hog_svm/
+│       ├── logistic_regression/
+│       ├── kmnist-test-imgs.npz
+│       ├── kmnist-test-labels.npz
+│       ├── kmnist-train-imgs.npz
+│       ├── kmnist-train-labels.npz
+│       ├── kmnist_classmap.csv
+│       ├── explore_kmnist.py
+│       └── prepare_kmnist.py
+├── dataset fashion_mnist/
+│   ├── cnn/
+│   ├── data/
+│   ├── distortion/
+│   ├── hog_svm/
+│   ├── logistic_regression/
+│   └── explore_fashion_mnist.py
+└── shared/
+    └── distortions.py
+```
+
+## 11. Assignment 2: Hacking
 
 Assignment 2 focuses on building a working end-to-end implementation, establishing baselines, conducting incremental experiments and documenting optimisation.
 
@@ -266,7 +370,7 @@ The project follows these practices:
 
 Actual time spent will be documented using the project work breakdown structure and updated before submission.
 
-## 11. Future Work: Assignment 3
+## 12. Future Work: Assignment 3
 
 The next stage will focus on a small demonstration application.
 
@@ -282,7 +386,7 @@ The application will load the model corresponding to the selected dataset and al
 
 The final report and presentation will summarise the methodology, experimental results, comparisons, limitations and lessons learned.
 
-## 12. References
+## 13. References
 
 - MNIST: https://yann.lecun.com/exdb/mnist/
 - KMNIST: https://github.com/rois-codh/kmnist
